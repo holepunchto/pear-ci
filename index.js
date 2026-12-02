@@ -6,6 +6,7 @@ const Mirror = require('mirror-drive')
 const ReadyResouce = require('ready-resource')
 const fs = require('fs')
 const path = require('path')
+const uploadProgress = require('hyper-upload-progress')
 
 class PearCI extends ReadyResouce {
   constructor(primaryKey, name, snapshot, target, storage, dryRun, opts = {}) {
@@ -16,6 +17,7 @@ class PearCI extends ReadyResouce {
     this.target = target
     this.storage = storage
     this.dryRun = dryRun
+    this.minPeers = opts.minPeers || 1
     this.bootstrap = opts.bootstrap
     this.store = null
     this.swarm = null
@@ -96,14 +98,11 @@ class PearCI extends ReadyResouce {
 
     this.emit('mirrored')
 
-    while (this.drive.db.core.remoteContiguousLength < this.drive.db.core.length) {
-      await new Promise((resolve) => setTimeout(resolve, 20))
+    if (!this.dryRun) {
+      const progress = uploadProgress(this.drive, { minPeers: this.minPeers })
+      await progress.done()
+      this.emit('synced')
     }
-    while (this.drive.blobs.core.remoteContiguousLength < this.drive.blobs.core.length) {
-      await new Promise((resolve) => setTimeout(resolve, 20))
-    }
-
-    this.emit('synced')
 
     const result = { key: this.drive.db.core.id, length: this.drive.db.core.length }
 
