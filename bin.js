@@ -7,7 +7,7 @@ const PearCI = require('.')
 const cmd = command(pkg.name, pkg.command, async function (cmd) {
   if (cmd.flags.version) return console.log(`v${pkg.version}`)
 
-  let { primaryKey, name, snapshot, target, storage, dryRun, output } = cmd.flags
+  let { primaryKey, name, snapshot, target, storage, dryRun, output, minPeers } = cmd.flags
 
   if (!primaryKey) throw new Error('--primary-key flag is required')
   if (!name) throw new Error('--name flag is required')
@@ -17,7 +17,7 @@ const cmd = command(pkg.name, pkg.command, async function (cmd) {
 
   primaryKey = Buffer.from(primaryKey, 'hex')
 
-  const pearCI = new PearCI(primaryKey, name, snapshot, target, storage, dryRun)
+  const pearCI = new PearCI(primaryKey, name, snapshot, target, storage, dryRun, { minPeers })
 
   pearCI.on('connection', () => {
     console.log('Peer connected')

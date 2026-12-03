@@ -85,6 +85,41 @@ test('basic stage', async (t) => {
   )
 })
 
+test('min-peers', async (t) => {
+  t.plan(9)
+  const target = await setupTarget(t)
+  const bootstrap = await setupTestnet(t)
+
+  const primaryKey = Buffer.alloc(32)
+  const name = 'pear-ci-test'
+  const snapshot = path.join(target, 'snapshot.json')
+  const storage = await t.tmp()
+  const dryRun = false
+
+  const pearCI = new PearCI(primaryKey, name, snapshot, target, storage, dryRun, {
+    bootstrap,
+    minPeers: 2
+  })
+  await pearCI.ready()
+
+  t.is(pearCI.minPeers, 2)
+
+  const mirrorA = await setupMirror(t, bootstrap, pearCI.drive.key, pearCI.drive.blobs.core.key)
+  const mirrorB = await setupMirror(t, bootstrap, pearCI.drive.key, pearCI.drive.blobs.core.key)
+
+  await pearCI.stage()
+
+  t.ok(mirrorA.db.contiguousLength > 0)
+  t.ok(mirrorA.db.contiguousLength === mirrorA.db.length)
+  t.ok(mirrorB.db.contiguousLength > 0)
+  t.ok(mirrorB.db.contiguousLength === mirrorB.db.length)
+
+  t.ok(mirrorA.blobs.contiguousLength > 0)
+  t.ok(mirrorA.blobs.contiguousLength === mirrorA.blobs.length)
+  t.ok(mirrorB.blobs.contiguousLength > 0)
+  t.ok(mirrorB.blobs.contiguousLength === mirrorB.blobs.length)
+})
+
 test('double stage', async (t) => {
   t.plan(5)
   const targetA = await setupTarget(t, 'targetA')

@@ -22,7 +22,8 @@
     "flag --snapshot [path]": "Path to the snapshot file to use",
     "flag --target [path]": "Path to the directory to stage",
     "flag --storage [storage]": "Specify the storage to stage",
-    "flag --output [path]": "Write the staged drive key and length as JSON"
+    "flag --output [path]": "Write the staged drive key and length as JSON",
+    "flag --min-peers [min-peers]": "Minimal synced peers before finish (default 1)"
   },
   "scripts": {
     "format": "prettier --write .",
@@ -31,6 +32,7 @@
   },
   "dependencies": {
     "corestore": "^7.9.2",
+    "hyper-upload-progress": "^1.0.0",
     "hyperdrive": "^13.3.1",
     "hyperswarm": "^4.17.0",
     "localdrive": "^2.2.1",
