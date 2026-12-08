@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const { command, argv } = require('paparam')
-const idEnc = require('hypercore-id-enconding')
+const idEnc = require('hypercore-id-encoding')
 const fs = require('fs')
 const pkg = require('./package')
 const PearCI = require('.')
