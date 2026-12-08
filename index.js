@@ -39,6 +39,7 @@ class PearCI extends ReadyResouce {
     this.swarm.on('connection', (c, info) => {
       this.store.replicate(c)
       this.emit('connection', c, info)
+      c.on('error', (err) => this.emit('connection-error', err, c, info))
       c.on('close', () => this.emit('disconnection', c, info))
     })
 
