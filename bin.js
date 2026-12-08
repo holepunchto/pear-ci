@@ -29,12 +29,7 @@ const cmd = command(pkg.name, pkg.command, async function (cmd) {
   })
 
   pearCI.on('connection-error', (err, c) => {
-    console.error(
-      'peer connection error',
-      idEnc.normalize(c.remotePublicKey),
-      err.message,
-      err.stack
-    )
+    console.log('peer connection error', idEnc.normalize(c.remotePublicKey), err.message, err.stack)
   })
 
   pearCI.on('diff', (diff) => {
@@ -55,7 +50,6 @@ const cmd = command(pkg.name, pkg.command, async function (cmd) {
 
   await pearCI.ready()
   console.log('swarm public key', idEnc.normalize(pearCI.swarm.keyPair.publicKey))
-  console.log('dht public key', idEnc.normalize(pearCI.swarm.dht.defaultKeyPair.publicKey))
   console.log('starting stage for key ', pearCI.drive.core.id)
 
   const result = await pearCI.stage()
