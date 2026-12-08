@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { command, argv } = require('paparam')
+const idEnc = require('hypercore-id-encoding')
 const fs = require('fs')
 const pkg = require('./package')
 const PearCI = require('.')
@@ -19,8 +20,16 @@ const cmd = command(pkg.name, pkg.command, async function (cmd) {
 
   const pearCI = new PearCI(primaryKey, name, snapshot, target, storage, dryRun, { minPeers })
 
-  pearCI.on('connection', () => {
-    console.log('Peer connected')
+  pearCI.on('connection', (c) => {
+    console.log('peer connected', idEnc.normalize(c.remotePublicKey))
+  })
+
+  pearCI.on('disconnection', (c) => {
+    console.log('peer disconnected', idEnc.normalize(c.remotePublicKey))
+  })
+
+  pearCI.on('connection-error', (err, c) => {
+    console.log('peer connection error', idEnc.normalize(c.remotePublicKey), err.message, err.stack)
   })
 
   pearCI.on('diff', (diff) => {
@@ -40,6 +49,7 @@ const cmd = command(pkg.name, pkg.command, async function (cmd) {
   })
 
   await pearCI.ready()
+  console.log('swarm public key', idEnc.normalize(pearCI.swarm.keyPair.publicKey))
   console.log('starting stage for key ', pearCI.drive.core.id)
 
   const result = await pearCI.stage()

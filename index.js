@@ -36,7 +36,12 @@ class PearCI extends ReadyResouce {
     await this.store.ready()
 
     this.swarm = new Hyperswarm({ bootstrap: this.bootstrap })
-    this.swarm.on('connection', (c) => this.store.replicate(c))
+    this.swarm.on('connection', (c, info) => {
+      this.emit('connection', c, info)
+      this.store.replicate(c)
+      c.on('error', (err) => this.emit('connection-error', err, c, info))
+      c.on('close', () => this.emit('disconnection', c, info))
+    })
 
     for (const { key, namespace, name } of json) {
       if (namespace) {
